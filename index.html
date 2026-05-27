@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alter Ego Pro - Ultimate Sync v5</title>
+    <style>
+        :root {
+            --bg-color: #030712;
+            --surface: rgba(16, 20, 30, 0.6);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --primary: #00F5D4;
+            --secondary: #9D4EDD;
+            --work-color: #007FFF;
+            --rest-color: #FFB703;
+            --text-main: #F3F4F6;
+            --text-muted: #9CA3AF;
+            --bg-glow-color: rgba(0, 245, 212, 0.08);
+        }
+
+        body.en-mode {
+            direction: ltr !important;
+            text-align: left !important;
+        }
+        
+        body.en-mode .task-item, 
+        body.en-mode .app-header, 
+        body.en-mode .profile-row,
+        body.en-mode .timer-box,
+        body.en-mode .setting-row,
+        body.en-mode .playlist-item,
+        body.en-mode .matrix-grid,
+        body.en-mode .backup-zone {
+            flex-direction: row !important;
+        }
+
+        body.en-mode .add-task-form {
+            flex-direction: row !important;
+        }
+
+        * {
+            box-sizing: border-box;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(157, 78, 221, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, var(--bg-glow-color) 0%, transparent 40%);
+        }
+
+        /* Phone Mockup Frame */
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            background: rgba(10, 14, 23, 0.85);
+            border: 1px solid var(--surface-border);
+            border-radius: 36px;
+            height: 890px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(25px);
+            position: relative;
+        }
+
+        /* App Header */
+        .app-header {
+            padding: 24px 24px 15px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--surface-border);
+        }
+
+        .identity-title h2 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.5px; }
+        .identity-title span { font-size: 10px; color: var(--primary); letter-spacing: 2px; font-weight: 700; display: block; margin-bottom: 2px; }
+        .credit-tag { font-size: 9px; color: var(--text-muted); opacity: 0.6; font-weight: 600; letter-spacing: 0.5px; display: block; margin-top: 1px; }
+
+        .context-pill {
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            padding: 6px 12px;
+            border-radius: 14px;
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* App Content Pages */
+        .app-content {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: none;
+        }
+        .app-content.active { display: block; }
+
+        /* Glass Cards */
+        .glass-card {
+            background: var(--surface);
+            border: 1px solid var(--surface-border);
+            border-radius: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Daily Mood Check-In */
+        .mood-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .mood-btn {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--surface-border);
+            padding: 10px;
+            border-radius: 16px;
+            cursor: pointer;
+            text-align: center;
+            color: var(--text-main);
+        }
+        .mood-btn svg { width: 20px; height: 20px; display: block; margin: 0 auto 4px auto; fill: var(--text-muted); }
+        .mood-btn span { font-size: 11px; display: block; }
+        
+        .mood-btn.active {
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 15px var(--primary);
+            border-color: var(--primary);
+        }
+        .mood-btn.active svg { fill: var(--primary); }
+
+        /* Profile Row */
+        .profile-row { display: flex; align-items: center; gap: 16px; margin-bottom: 15px; }
+        .avatar-glow {
+            width: 56px; height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 20px var(--primary);
+        }
+        .avatar-glow svg { width: 26px; height: 26px; fill: #030712; }
+
+        .xp-bar-container { width: 100%; height: 7px; background: rgba(255,255,255,0.05); border-radius: 10px; overflow: hidden; position: relative; }
+        .xp-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.4s ease; }
+
+        /* Adjustable Pomodoro Engine */
+        .timer-box {
+            display: flex; justify-content: space-between; align-items: center;
+            background: linear-gradient(135deg, rgba(16,20,30,0.4), rgba(2,4,8,0.6));
+            border-left: 4px solid var(--secondary);
+        }
+        body.en-mode .timer-box { border-left: none; border-right: 4px solid var(--secondary); }
+        .timer-display { font-size: 34px; font-weight: 800; font-family: monospace; letter-spacing: 1px; }
+        .timer-action {
+            width: 48px; height: 48px; border-radius: 50%; border: none;
+            background: var(--secondary); color: white;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .timer-action svg { width: 20px; height: 20px; fill: white; }
+        .timer-box.running { border-color: var(--primary); }
+        .timer-box.running .timer-action { background: var(--primary); box-shadow: 0 0 15px var(--primary); }
+        .timer-box.running .timer-action svg { fill: #000; }
+
+        /* Task Management */
+        .task-item {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--surface-border);
+            border-radius: 18px;
+            padding: 16px;
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 12px;
+        }
+        .task-item.completed { opacity: 0.35; border-color: transparent; }
+        .task-item.completed h4 { text-decoration: line-through; color: var(--text-muted); }
+        
+        .task-meta h4 { margin: 0 0 4px 0; font-size: 14px; font-weight: 600; }
+        .task-tag {
+            font-size: 10px; padding: 2px 8px; border-radius: 6px; font-weight: bold;
+            background: rgba(255,255,255,0.05); color: var(--text-muted); display: inline-block; margin-top: 4px;
+        }
+        .task-tag.study { background: rgba(157, 78, 221, 0.15); color: var(--secondary); }
+        .task-tag.work { background: rgba(0, 127, 255, 0.15); color: var(--work-color); }
+        .task-tag.rest { background: rgba(255, 183, 3, 0.15); color: var(--rest-color); }
+
+        .check-btn {
+            background: rgba(0, 245, 212, 0.1); color: var(--primary);
+            border: 1px solid rgba(0, 245, 212, 0.2); padding: 8px 14px;
+            border-radius: 12px; cursor: pointer; font-size: 12px; font-weight: 700;
+        }
+        .check-btn:disabled { background: transparent; color: var(--text-muted); border-color: transparent; cursor: default; }
+
+        /* Task Creation Form */
+        .add-task-form { display: flex; gap: 8px; margin-bottom: 20px; }
+        .add-task-form input {
+            flex-grow: 1; background: var(--surface); border: 1px solid var(--surface-border);
+            padding: 12px; border-radius: 14px; color: white; outline: none; font-size: 13px;
+        }
+        .add-task-form select {
+            background: var(--surface); border: 1px solid var(--surface-border);
+            padding: 12px; border-radius: 14px; color: white; outline: none; font-size: 13px;
+        }
+        .add-btn {
+            background: var(--primary); color: #000; border: none; padding: 0 16px;
+            border-radius: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .add-btn svg { width: 20px; height: 20px; fill: #000; }
+
+        /* Idea Spark Canvas Notepad Elements */
+        .spark-canvas-title { font-size: 12px; font-weight: 700; color: var(--primary); margin: 0 0 8px 0; display: flex; align-items: center; gap: 6px; }
+        .spark-canvas-title svg { width: 14px; height: 14px; fill: var(--primary); }
+        .spark-textarea {
+            width: 100%; height: 85px; background: rgba(0, 0, 0, 0.25); border: 1px dashed rgba(255,255,255,0.15);
+            border-radius: 14px; padding: 12px; color: var(--text-main); font-size: 12.5px; line-height: 1.5;
+            outline: none; resize: none; font-family: inherit;
+        }
+        .spark-textarea:focus { border-color: var(--primary); background: rgba(0, 0, 0, 0.4); }
+
+        /* Advanced Settings Section */
+        .setting-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+        }
+        .setting-row:last-child { border-bottom: none; }
+        .setting-row label { font-size: 14px; color: var(--text-main); }
+        .setting-control {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--surface-border);
+            padding: 6px 12px; border-radius: 10px; color: white; outline: none; cursor: pointer;
+        }
+        .setting-control[type="number"] { width: 70px; text-align: center; }
+
+        /* Cyber Motivational Quote Banner */
+        .quote-banner {
+            background: linear-gradient(135deg, rgba(0, 245, 212, 0.03), rgba(157, 78, 221, 0.03));
+            border: 1px solid var(--surface-border); border-radius: 16px;
+            padding: 16px; text-align: center; font-size: 13px; color: var(--text-main);
+            margin-bottom: 20px; line-height: 1.6; min-height: 60px; display: flex; align-items: center; justify-content: center;
+        }
+
+        /* Stats Identity Matrix Grid */
+        .matrix-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+        .matrix-card {
+            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--surface-border);
+            padding: 14px; border-radius: 16px; text-align: center;
+        }
+        .matrix-card svg { width: 18px; height: 18px; margin-bottom: 4px; }
+        .matrix-val { font-size: 20px; font-weight: 800; color: var(--primary); margin: 6px 0; }
+        .matrix-label { font-size: 11px; color: var(--text-muted); }
+
+        /* Consistency Grid (GitHub Style Matrix) */
+        .consistency-section { margin-top: 20px; }
+        .consistency-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; background: rgba(0,0,0,0.2);
+            padding: 12px; border-radius: 16px; border: 1px solid var(--surface-border);
+        }
+        .grid-cell {
+            aspect-ratio: 1; background: rgba(255, 255, 255, 0.03); border-radius: 4px;
+            border: 1px solid rgba(255,255,255,0.01); position: relative;
+        }
+        .grid-cell.lvl-1 { background: rgba(0, 245, 212, 0.2); }
+        .grid-cell.lvl-2 { background: rgba(0, 245, 212, 0.4); }
+        .grid-cell.lvl-3 { background: rgba(0, 245, 212, 0.7); }
+        .grid-cell.lvl-4 { background: var(--primary); box-shadow: 0 0 6px var(--primary); }
+
+        /* Level Up Animation Popup */
+        .level-popup {
+            position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--secondary), #7B2CBF);
+            padding: 15px 30px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 12px 35px rgba(157,78,221,0.6); font-weight: bold; z-index: 100;
+            text-align: center; pointer-events: none;
+        }
+        .level-popup.show { top: 30px; }
+
+        /* Playlist Tab Styles */
+        .playlist-container { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; max-height: 220px; overflow-y: auto; }
+        .playlist-item {
+            background: rgba(255, 255, 255, 0.02); border: 1px solid var(--surface-border);
+            padding: 12px 16px; border-radius: 14px; display: flex; justify-content: space-between;
+            align-items: center; cursor: pointer;
+        }
+        .playlist-item.active { background: rgba(0, 245, 212, 0.06); border-color: var(--primary); }
+        .playlist-item.active h5 { color: var(--primary); }
+        .playlist-item h5 { margin: 0; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 260px; }
+        .playlist-item span { font-size: 11px; color: var(--text-muted); }
+        .playlist-item svg { width: 16px; height: 16px; }
+        
+        .disc-animation { animation: spin 4s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .file-sync-btn {
+            background: linear-gradient(90deg, rgba(157, 78, 221, 0.2), rgba(0, 245, 212, 0.2));
+            border: 1px dashed var(--primary); padding: 12px; border-radius: 14px;
+            text-align: center; font-size: 12px; color: var(--primary); cursor: pointer;
+            margin-bottom: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .file-sync-btn svg { width: 16px; height: 16px; fill: var(--primary); }
+
+        /* Backup and Restore Operations Design */
+        .backup-zone { display: flex; gap: 10px; margin-top: 10px; }
+        .backup-btn {
+            flex: 1; padding: 10px; border-radius: 12px; border: 1px solid var(--surface-border);
+            background: rgba(255, 255, 255, 0.03); color: var(--text-main); font-size: 12px; font-weight: 600;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+        }
+        .backup-btn svg { width: 14px; height: 14px; fill: var(--text-main); }
+        .backup-btn:hover { background: rgba(255,255,255,0.08); border-color: var(--text-muted); }
+
+        /* Bottom Tab Navigation Bar */
+        .bottom-nav {
+            display: flex; justify-content: space-around; padding: 15px 0;
+            background: #0A0E17; border-top: 1px solid var(--surface-border);
+        }
+        .nav-item {
+            background: none; border: none; color: var(--text-muted);
+            font-size: 20px; cursor: pointer; display: flex; flex-direction: column;
+            align-items: center; gap: 4px; width: 60px;
+        }
+        .nav-item svg { width: 20px; height: 20px; fill: var(--text-muted); }
+        .nav-item span { font-size: 10px; font-weight: 500; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active svg { fill: var(--primary); }
+
+        /* Helper for dynamic SVGs */
+        .svg-icon { display: inline-flex; align-items: center; justify-content: center; }
+    </style>
+<link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js')
+      .then(() => console.log('Service Worker Registered for Offline Mode'));
+  }
+</script>
+</head>
+<body>
+
+    <div class="level-popup" id="levelPopup">⚡ سطح هویت ارتقا یافت! ⚡</div>
+
+    <div class="app-container">
+        <div class="app-header">
+            <div class="identity-title">
+                <span id="txtSysLabel">ALTER EGO // SYSTEM</span>
+                <h2 id="headerModeName">وضعیت: مطالعه</h2>
+                <span class="credit-tag">by Salar</span>
+            </div>
+            <select class="context-pill" id="contextSelect" onchange="switchContext(this.value)">
+                <option value="Study">Study Mode</option>
+                <option value="Work">Work Mode</option>
+                <option value="Rest">Zen Mode</option>
+            </select>
+        </div>
+
+        <div class="app-content active" id="page-dashboard">
+            <div class="quote-banner" id="quoteBanner">... LOADING LOGIC MODULE ...</div>
+
+            <div class="mood-container">
+                <button class="mood-btn active" id="mood-energetic" onclick="setMood('energetic')">
+                    <svg viewBox="0 0 16 16"><path d="M11.251.068a.5.5 0 0 1 .227.58L9.677 6.5H13a.5.5 0 0 1 .364.843l-8 8.5a.5.5 0 0 1-.842-.49L6.323 9.5H3a.5.5 0 0 1-.364-.843l8-8.5a.5.5 0 0 1 .615-.09z"/></svg>
+                    <span id="lblMood1">پرانرژی</span>
+                </button>
+                <button class="mood-btn" id="mood-neutral" onclick="setMood('neutral')">
+                    <svg viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM4.5 7.5a.5.5 0 0 0 0 1h7a.5.5 0 0 0 0-1h-7z"/></svg>
+                    <span id="lblMood2">معمولی</span>
+                </button>
+                <button class="mood-btn" id="mood-exhausted" onclick="setMood('exhausted')">
+                    <svg viewBox="0 0 16 16"><path d="M2 4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H2zm10 1a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h10zm2 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5V8z"/></svg>
+                    <span id="lblMood3">خسته</span>
+                </button>
+            </div>
+
+            <div class="glass-card">
+                <div class="profile-row">
+                    <div class="avatar-glow" id="avatarBox">
+                        <svg viewBox="0 0 16 16"><path d="M5.337 11.118a.5.5 0 0 1-.073.214l-2.086 3.613a.5.5 0 0 1-.864-.5l2.086-3.612a.5.5 0 0 1 .937.5zm5.326 0a.5.5 0 0 0 .073.214l2.086 3.613a.5.5 0 0 0 .864-.5l-2.086-3.612a.5.5 0 0 0-.937.5zM8 10.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/><path d="M14.5 3a.5.5 0 0 0-.5-.5H2a.5.5 0 0 0-.5.5v6a.5.5 0 0 0 .146.354L4 11.707V14.5a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5v-2.793l2.354-2.353A.5.5 0 0 0 14.5 9V3zM13 8.707L10.854 10.854A.5.5 0 0 0 10.5 11.207V14H5.5v-2.793a.5.5 0 0 0-.146-.353L3 8.707V4h10v4.707z"/></svg>
+                    </div>
+                    <div style="flex-grow: 1;">
+                        <h3 style="margin: 0 0 4px 0; font-size: 16px;" id="rankName">نوآموز تاریکی</h3>
+                        <span style="font-size: 12px; color: var(--text-muted);" id="levelText">سطح ۱</span>
+                    </div>
+                    <div style="font-weight: 800; color: var(--primary); font-size: 16px;" id="xpText">350 / 1000 XP</div>
+                </div>
+                <div class="xp-bar-container">
+                    <div class="xp-bar-fill" id="xpBar"></div>
+                </div>
+            </div>
+
+            <div class="glass-card timer-box" id="timerContainer">
+                <div>
+                    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 4px;" id="lblTimerEngine">اتاق تمرکز پومودورو</div>
+                    <div class="timer-display" id="timerDisplay">25:00</div>
+                </div>
+                <button class="timer-action" onclick="toggleTimer()" id="timerBtn">
+                    <svg viewBox="0 0 16 16" id="timerIconSvg"><path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
+                </button>
+            </div>
+
+            <div class="glass-card" style="padding: 14px;">
+                <div class="spark-canvas-title">
+                    <svg viewBox="0 0 16 16"><path d="M5 10.5a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5zm0-2a.5.5 0 0 1 .5-.5h5a.5.5 0 0 1 0 1h-5a.5.5 0 0 1-.5-.5z"/><path d="M3 0h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2zm0 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H3z"/></svg>
+                    <span id="lblSparkTitle">بوم جرقه‌های ذهنی (یادداشت سریع)</span>
+                </div>
+                <textarea class="spark-textarea" id="sparkNotesInput" placeholder="ایده‌ها، فرمول‌ها یا ابیات ناگهانی را اینجا بنویس..." oninput="saveSparkNotes(this.value)"></textarea>
+            </div>
+
+            <div class="add-task-form">
+                <input type="text" id="newTaskInput" placeholder="Missions Protocol...">
+                <select id="newTaskCat">
+                    <option value="Study">Study</option>
+                    <option value="Work">Work</option>
+                    <option value="Rest">Zen</option>
+                </select>
+                <button class="add-btn" onclick="addNewTask()">
+                    <svg viewBox="0 0 16 16"><path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/></svg>
+                </button>
+            </div>
+
+            <div id="taskListZone"></div>
+        </div>
+
+        <div class="app-content" id="page-stats">
+            <h3 style="margin-top: 0;" id="lblStatsTitle">وضعیت پایداری هویت</h3>
+            <div class="glass-card" style="text-align: center; padding: 20px 15px;">
+                <svg viewBox="0 0 16 16" style="width: 36px; height: 36px; fill: var(--primary); margin: 0 auto;"><path d="M2.5.5A.5.5 0 0 1 3 0h10a.5.5 0 0 1 .5.5c0 .538-.012 1.05-.034 1.536a3 3 0 1 1-1.133 5.89c-.078.412-.155.83-.228 1.25a1 1 0 0 1-.98.824H4.856a1 1 0 0 1-.98-.824 37.37 37.37 0 0 1-.228-1.25 3 3 0 1 1-1.133-5.89A37.311 37.311 0 0 1 2.5.5zm11.2 3.636c.018-.387.03-.772.036-1.136H12.3a4.52 4.52 0 0 0-.142 1.136 2 2 0 1 0 1.542 0zM2.3 3.136c.006.364.018.749.036 1.136a2 2 0 1 0 1.542 0A4.52 4.52 0 0 0 3.7 2H2.3zM4.768 2h6.464c-.024.47-.053.94-.087 1.413H4.855c-.034-.473-.063-.943-.087-1.413zm.18 4h6.104c-.044.521-.094 1.04-.15 1.543H5.1c-.056-.503-.106-1.022-.15-1.543zm.252 2.5H10.8c-.083.51-.174 1.006-.271 1.488H5.47a32.062 32.062 0 0 1-.272-1.488zM4.103 10.5h7.794a2.5 2.5 0 0 1-2.451 2h-2.89a2.5 2.5 0 0 1-2.453-2zM3.5 15h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1 0-1z"/></svg>
+                <h4 style="margin: 10px 0 2px 0;" id="lblTotalMissions">کل مأموریت‌های انجام شده</h4>
+                <h2 style="font-size: 32px; margin: 0; color: var(--primary);" id="statsCompletedCount">۰</h2>
+            </div>
+
+            <h4 style="margin: 10px 0 5px 0;" id="lblMatrixTitle">ماتریس فرکانس‌های شخصیتی</h4>
+            <div class="matrix-grid">
+                <div class="matrix-card">
+                    <svg viewBox="0 0 16 16" style="fill: #9D4EDD;"><path d="M6 1v3H3V1h3zM3 0a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V1a1 1 0 0 0-1-1H3zm10 1v3h-3V1h3zm-3-1a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V1a1 1 0 0 0-1-1h-3zM6 8v3H3V8h3zm-3-1a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H3zm10 1v3h-3V8h3zm-3-1a1 1 0 0 0-1 1v3a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-3zM4 2h1v1H4V2zm7 0h1v1h-1V2zm-7 7h1v1H4V9zm7 0h1v1h-1V9z"/></svg>
+                    <div class="matrix-val" id="attrFocus">34%</div>
+                    <div class="matrix-label" id="lblAttr1">تمرکز مهندسی (Study)</div>
+                </div>
+                <div class="matrix-card">
+                    <div class="matrix-val" id="attrDicipline">28%</div>
+                    <div class="matrix-label" id="lblAttr2">انضباط اجرایی (Work)</div>
+                </div>
+                <div class="matrix-card">
+                    <svg viewBox="0 0 16 16" style="fill: #FFB703;"><path d="M8 2.748l-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143c.06.055.119.112.176.171a3.12 3.12 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15z"/></svg>
+                    <div class="matrix-val" id="attrRecovery">40%</div>
+                    <div class="matrix-label" id="lblAttr3">ثبات ذهنی و ریکاوری (Rest)</div>
+                </div>
+                <div class="matrix-card">
+                    <svg viewBox="0 0 16 16" style="fill: #00F5D4;"><path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0zm0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13zm8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5zM3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8z"/></svg>
+                    <div class="matrix-val" id="attrConsistency">12</div>
+                    <div class="matrix-label" id="lblAttr4">ضریب استمرار تکرار</div>
+                </div>
+            </div>
+
+            <div class="consistency-section">
+                <h4 style="margin: 20px 0 5px 0; font-size: 14px;" id="lblGridTitle">رادار تداوم بصری (سوابق فعالیت)</h4>
+                <div class="consistency-grid" id="activityGridZone"></div>
+            </div>
+
+            <div class="glass-card" style="margin-top: 20px;">
+                <h4 id="lblSystemDescTitle">سیستم تداوم الگوریتم</h4>
+                <p style="font-size: 13px; color: var(--text-muted); line-height: 1.6;" id="lblSystemDescText">آمارهای تداوم روزانه به صورت کاملاً لوکال ذخیره می‌شوند.</p>
+            </div>
+        </div>
+
+        <div class="app-content" id="page-music">
+            <h3 style="margin-top: 0;" id="lblMusicTitle">هسته پخش صوتی</h3>
+            
+            <label class="file-sync-btn" for="localMusicInput">
+                <svg viewBox="0 0 16 16"><path d="M13.81 4H2.19a1 1 0 0 0-.996 1.09l.637 7a1 1 0 0 0 .995.91h10.348a1 1 0 0 0 .995-.91l.637-7A1 1 0 0 0 13.81 4zM2.19 3A2 2 0 0 0 .198 5.181l.637 7A2 2 0 0 0 2.826 14h10.348a2 2 0 0 0 1.991-1.819l.637-7A2 2 0 0 0 13.81 3H2.19zM2.5 2a.5.5 0 0 1 .5-.5h3.914a.5.5 0 0 1 .353.146l1.329 1.329A.5.5 0 0 0 8.943 3H13a.5.5 0 0 1 0 1H8.943a1.5 1.5 0 0 1-1.06-.44L6.553 2.23A.5.5 0 0 0 6.2 2H3a.5.5 0 0 1-.5-.5z"/></svg>
+                <span id="lblLoadSongs">بارگذاری قطعات صوتی از حافظه دستگاه</span>
+            </label>
+            <input type="file" id="localMusicInput" multiple accept="audio/*" style="display: none;" onchange="loadLocalSongsFromDevice(event)">
+
+            <div class="glass-card" style="text-align: center; padding: 25px 15px; background: linear-gradient(135deg, rgba(16,20,30,0.5), rgba(5,8,15,0.7));">
+                <div style="font-size: 52px; color: var(--primary); margin-bottom: 12px; display: inline-block;">
+                    <div class="svg-icon" id="musicDiscIcon" style="width: 52px; height: 52px;">
+                        <svg viewBox="0 0 16 16" style="width: 100%; height: 100%; fill: var(--primary);"><path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/><path d="M10 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0z"/></svg>
+                    </div>
+                </div>
+                <h4 id="currentTrackTitle" style="margin: 0 0 4px 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px;">آهنگی انتخاب نشده است</h4>
+                <p id="currentTrackSub" style="font-size: 11px; color: var(--text-muted); margin: 0 0 20px 0;">Local Audio Player Protocol</p>
+                
+                <div class="xp-bar-container" style="margin-bottom: 22px;">
+                    <div class="xp-bar-fill" id="musicProgress" style="width: 0%; background: var(--primary);"></div>
+                </div>
+
+                <div style="display: flex; justify-content: center; gap: 20px; align-items: center;">
+                    <button class="timer-action" style="width: 40px; height: 40px; background: rgba(255,255,255,0.04);" onclick="prevTrack()">
+                        <svg viewBox="0 0 16 16"><path d="M4 4a.5.5 0 0 1 1 0v3.248l6.267-3.636c.52-.302 1.166.077 1.166.688v7.399c0 .611-.646.99-1.166.688L5 8.752V12a.5.5 0 0 1-1 0V4z"/></svg>
+                    </button>
+                    <button class="timer-action" id="mainMusicBtn" style="background: var(--primary); width: 56px; height: 56px;" onclick="toggleMusic()">
+                        <svg viewBox="0 0 16 16" style="fill: #000;" id="mainMusicIconSvg"><path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
+                    </button>
+                    <button class="timer-action" style="width: 40px; height: 40px; background: rgba(255,255,255,0.04);" onclick="nextTrack()">
+                        <svg viewBox="0 0 16 16"><path d="M12.5 4a.5.5 0 0 0-1 0v3.248L5.233 3.612C4.713 3.31 4.067 3.69 4.067 4.301v7.4c0 .612.646.99 1.166.688L11.5 8.752V12a.5.5 0 0 0 1 0V4z"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="playlist-container" id="playlistZone"></div>
+        </div>
+
+        <div class="app-content" id="page-profile">
+            <h3 style="margin-top: 0;" id="lblSettingsTitle">پیکربندی هسته مرکزی</h3>
+            
+            <div class="glass-card">
+                <div class="setting-row">
+                    <label id="lblSettingLang">زبان سیستم (Language)</label>
+                    <select class="setting-control" id="settingLang" onchange="changeLanguage(this.value)">
+                        <option value="fa">فارسی</option>
+                        <option value="en">English</option>
+                    </select>
+                </div>
+
+                <div class="setting-row">
+                    <label id="lblSettingDuration">زمان تمرکز (دقیقه)</label>
+                    <input type="number" class="setting-control" id="settingDuration" min="1" max="180" value="25" onchange="updateTimerDuration(this.value)">
+                </div>
+
+                <div class="setting-row">
+                    <label id="lblSettingSound">صدا پیشرفته هشدار</label>
+                    <select class="setting-control" id="settingSound" onchange="updateSoundConfig(this.value)">
+                        <option value="on">فعال (On)</option>
+                        <option value="off">غیرفعال (Off)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="glass-card">
+                <h4 style="margin: 0 0 5px 0; font-size: 14px;" id="lblBackupTitle">پشتیبان‌گیری و بازیابی محلی داده‌ها</h4>
+                <div class="backup-zone">
+                    <button class="backup-btn" onclick="exportSystemDataJSON()">
+                        <svg viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
+                        <span id="lblBtnExport">دانلود پشتیبان</span>
+                    </button>
+                    <label class="backup-btn" for="importBackupInput" style="margin:0;">
+                        <svg viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/></svg>
+                        <span id="lblBtnImport">بارگذاری فایل</span>
+                    </label>
+                    <input type="file" id="importBackupInput" accept=".json" style="display:none;" onchange="importSystemDataJSON(event)">
+                </div>
+            </div>
+
+            <div class="glass-card" style="margin-top: 15px;">
+                <p style="font-size: 13px; color: var(--text-muted);" id="lblResetWarning">پاک کردن کل حافظه ذخیره‌سازی محلی</p>
+                <button class="check-btn" onclick="resetAllData()" id="btnHardReset" style="background: rgba(255,90,95,0.1); color: #FF5A5F; border-color: rgba(255,90,95,0.2); width: 100%; padding: 12px; margin-top: 10px;">ریست کامل اطلاعات سیستم</button>
+            </div>
+        </div>
+
+        <div class="bottom-nav">
+            <button class="nav-item active" id="btnTabDash" onclick="switchPage(0, this)">
+                <svg viewBox="0 0 16 16"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1h3A1.5 1.5 0 0 1 7 2.5v3A1.5 1.5 0 0 1 5.5 7h-3A1.5 1.5 0 0 1 1 5.5v-3zM2.5 2a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 1h3A1.5 1.5 0 0 1 15 2.5v3A1.5 1.5 0 0 1 13.5 7h-3A1.5 1.5 0 0 1 9 5.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zM1 10.5A1.5 1.5 0 0 1 2.5 9h3A1.5 1.5 0 0 1 7 10.5v3A1.5 1.5 0 0 1 5.5 15h-3A1.5 1.5 0 0 1 1 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3zm6.5.5A1.5 1.5 0 0 1 10.5 9h3a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 13.5v-3zm1.5-.5a.5.5 0 0 0-.5.5v3a.5.5 0 0 0 .5.5h3a.5.5 0 0 0 .5-.5v-3a.5.5 0 0 0-.5-.5h-3z"/></svg>
+                <span id="navLabel1">داشبورد</span>
+            </button>
+            <button class="nav-item" id="btnTabStats" onclick="switchPage(1, this)">
+                <svg viewBox="0 0 16 16"><path d="M4 11H2v3h2v-3zm4-4H6v7h2V7zm4-5h-2v12h2V2zm4 7h-2v5h2V9z"/></svg>
+                <span id="navLabel2">آمار</span>
+            </button>
+            <button class="nav-item" id="btnTabMusic" onclick="switchPage(2, this)">
+                <svg viewBox="0 0 16 16"><path d="M9 13c0 .885-.646 1.63-1.53 1.821C6.564 15.014 6 14.073 6 13c0-1.105.895-2 2-2 .221 0 .43.036.626.103V2.697l6-1.5V11c0 .885-.646 1.63-1.53 1.821C12.564 13.014 12 12.073 12 11c0-1.105.895-2 2-2 .221 0 .43.036.626.103V3.586l-5 1.25V13z"/></svg>
+                <span id="navLabel4">پلیر</span>
+            </button>
+            <button class="nav-item" id="btnTabSettings" onclick="switchPage(3, this)">
+                <svg viewBox="0 0 16 16"><path d="M14 7a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm-1.5-4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm-9 11a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zm7-4.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM5 11.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm7 2.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM4 4a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm3.5 1.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM10 3.5a1 1 0 1 1-2 0 1 1 0 0 1 2 0zm.5 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0z"/></svg>
+                <span id="navLabel3">تنظیمات</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Localization Maps
+        const langStrings = {
+            fa: {
+                sysLabel: "ALTER EGO // سیستم مدیریت هویت",
+                study: "مطالعه", work: "کار", rest: "استراحت", status: "وضعیت: ",
+                energetic: "پرانرژی", neutral: "معمولی", exhausted: "خسته",
+                timerEngine: "اتاق تمرکز پومودورو",
+                newTaskPlaceholder: "مأموریت جدید را وارد کن...",
+                statsTitle: "وضعیت پایداری هویت",
+                totalMissions: "کل مأموریت‌های انجام شده",
+                systemDescTitle: "سیستم تداوم الگوریتم",
+                systemDescText: "این آمار بر اساس مأموریت‌هایی که در طول روز کامل می‌کنی به صورت کاملاً آفلاین روی مرورگر رایانه‌ات ذخیره و تحلیل می‌شود.",
+                settingsTitle: "پیکربندی هسته مرکزی",
+                settingLang: "زبان سیستم (Language)",
+                settingDuration: "زمان تمرکز (دقیقه)",
+                settingSound: "صدا پیشرفته هشدار",
+                resetWarning: "با زدن دکمه زیر کل امتیازها، لول‌ها و ماموریت‌های ذخیره شده پاک خواهند شد.",
+                btnHardReset: "ریست کامل اطلاعات سیستم",
+                navDash: "داشبورد", navStats: "آمار", navSettings: "تنظیمات", navMusic: "پلیر",
+                confirmReset: "آیا مطمئنی که می‌خواهی کل دیتای اپلیکیشن را پاک کنی؟",
+                levelUp: "⚡ سطح هویت ارتقا یافت! ⚡",
+                emptyMissions: "مأموریتی در این بخش وجود ندارد. یکی بساز!",
+                completedBtn: "انجام شد",
+                musicTitle: "هسته پخش صوتی دیجیتال",
+                loadSongs: "بارگذاری قطعات صوتی از حافظه دستگاه",
+                noTrack: "آهنگی انتخاب نشده است",
+                subPlayer: "پخش‌کننده موزیک‌های شخصی شما",
+                lblMatrix: "ماتریس فرکانس‌های شخصیتی",
+                m1: "تمرکز علمی و تجربی", m2: "انضباط اجرایی و عملیاتی", m3: "ثبات روانی و بازیابی قوه", m4: "ضریب پایداری زنجیره مأموریت",
+                sparkTitle: "بوم جرقه‌های ذهنی (یادداشت سریع)",
+                sparkPlaceholder: "ایده‌ها، فرمول‌ها یا ابیات ناگهانی را اینجا بنویس...",
+                gridTitle: "رادار تداوم بصری (سوابق فعالیت)",
+                backupTitle: "پشتیبان‌گیری و بازیابی محلی داده‌ها",
+                backupBtn: "دانلود پشتیبان", btnImport: "بارگذاری فایل",
+                successImport: "اطلاعات با موفقیت بازیابی و اعمال شد!"
+            },
+            en: {
+                sysLabel: "ALTER EGO // IDENTITY SYSTEM",
+                study: "Study", work: "Work", rest: "Zen", status: "Status: ",
+                energetic: "Energetic", neutral: "Neutral", exhausted: "Exhausted",
+                timerEngine: "Pomodoro Focus Engine",
+                newTaskPlaceholder: "Enter new cyber mission...",
+                statsTitle: "Identity Stability Stats",
+                totalMissions: "Total Completed Missions",
+                systemDescTitle: "Algorithm Continuity System",
+                systemDescText: "These metrics accumulate from your completed daily tasks and are securely recorded inside your local browser storage.",
+                settingsTitle: "Core System Configuration",
+                settingLang: "System Language",
+                settingDuration: "Focus Duration (Mins)",
+                settingSound: "Advanced Audio Alerts",
+                resetWarning: "Activating hard reset clears all experience points, level milestones, and configured protocols.",
+                btnHardReset: "Hard Reset Core Engine Data",
+                navDash: "Dashboard", navStats: "Metrics", navSettings: "Settings", navMusic: "Player",
+                confirmReset: "Are you absolutely sure you want to perform a hard reset on the core application data?",
+                levelUp: "⚡ Identity Protocol Level Up! ⚡",
+                emptyMissions: "No active missions under this context. Initialize one above!",
+                completedBtn: "Done",
+                musicTitle: "Digital Audio Playback Core",
+                loadSongs: "Load Personal Tracks From Device Storage",
+                noTrack: "No Local Tracks Selected",
+                subPlayer: "Personal Storage Music Engine",
+                lblMatrix: "Identity Core Attribute Matrix",
+                m1: "Technical Focus Depth", m2: "Operational Discipline", m3: "Mental Recovery & Zen", m4: "Mission Continuity Multiplier",
+                sparkTitle: "The Spark Canvas (Quick Note)",
+                sparkPlaceholder: "Write sudden ideas, equations, or poems here...",
+                gridTitle: "Visual Consistency Radar (Activity Log)",
+                backupTitle: "Local Backup & Restore Protocols",
+                btnExport: "Export JSON", btnImport: "Import Configuration",
+                successImport: "System settings and logs imported successfully!"
+            }
+        };
+
+        const standardQuotes = [
+            { text: "«این یک دو سه روز نوبت عمر گذشت / چون آب به جویبار و چون باد به دشت...» — خیام" },
+            { text: "«تو مگو همه به جنگند و ز صلح من چه آید / تو یکی نه‌ای هزاری چراغ خود برافروز» — مولانا" },
+            { text: "“The quality of your life depends upon the quality of your thoughts.” — Marcus Aurelius" },
+            { text: "«تن آدمی شریف است به جان آدمیت / نه همین لباس زیباست نشان آدمیت» — سعدی" },
+            { text: "“He who has a why to live for can bear almost any how.” — Friedrich Nietzsche" },
+            { text: "«چرخ برهم زنم ار غیر مرادم گردد / من نه آنم که زبونی کشم از چرخ فلک» — حافظ" },
+            { text: "«دست‌ات را به من بده، دست‌های تو با من آشناست / ای دیریافته با تو سخن می‌گویم...» — احمد شاملو" },
+            { text: "“Actum ne agas. (Do not do what is already done. Keep pushing forward.)” — Terence" },
+            { text: "«سنگینی باران تو را از پای در نیاورد، ریشه‌هایت عمیق‌تر از سیلاب‌هاست.» — متن عمیق فلسفی" }
+        ];
+
+        const ranks = {
+            fa: {
+                1: "نوآموز تاریکی", 2: "ردیاب شبکه‌های عصبی", 3: "تکنسین ارشد پروتکل",
+                4: "کدنویس سایه", 5: "معمار سیستم‌های نئون", 6: "مهندس ارشد ذهن",
+                7: "شبح سایبرنتیک", 8: "اوراکل دیجیتال پرو", 9: "حاکم مطلق هویت", 10: "آلتر ایگوی متعالی"
+            },
+            en: {
+                1: "Darkness Novice", 2: "Neural Tracker", 3: "Senior Protocol Tech",
+                4: "Shadow Code Runner", 5: "Neon System Architect", 6: "Master Mind Engineer",
+                7: "Cybernetic Phantom", 8: "Digital Oracle Pro", 9: "Absolute Identity Ruler", 10: "Transcendent Alter Ego"
+            }
+        };
+
+        let state = {
+            xp: parseInt(localStorage.getItem('ae_xp')) || 0,
+            level: parseInt(localStorage.getItem('ae_level')) || 1,
+            completedCount: parseInt(localStorage.getItem('ae_ccount')) || 0,
+            mood: localStorage.getItem('ae_mood') || 'energetic',
+            lang: localStorage.getItem('ae_lang') || 'fa',
+            timerDuration: parseInt(localStorage.getItem('ae_duration')) || 25,
+            sound: localStorage.getItem('ae_sound') || 'on',
+            currentContext: 'Study',
+            attrStudyCount: parseInt(localStorage.getItem('ae_as_study')) || 3,
+            attrWorkCount: parseInt(localStorage.getItem('ae_as_work')) || 2,
+            attrRestCount: parseInt(localStorage.getItem('ae_as_rest')) || 1,
+            sparkNotes: localStorage.getItem('ae_spark_notes') || '',
+            gridData: JSON.parse(localStorage.getItem('ae_grid_data')) || Array(28).fill(0),
+            tasks: JSON.parse(localStorage.getItem('ae_tasks')) || [
+                { id: 1, title: 'حل تمرین‌های تخصصی مهندسی مدار و متلب', titleEn: 'Solve Advanced Engineering Network Circuits & MATLAB', category: 'Study', xp: 150, completed: false },
+                { id: 2, title: 'توسعه کدهای آردوینو و فریمورک اسمبلی', titleEn: 'Develop Firmware and Embedded Logic Protocols', category: 'Work', xp: 120, completed: false },
+                { id: 3, title: 'مدیتیشن و تمرکز برای کاهش خستگی سیستمی', titleEn: 'Deep Mind Restoration and Resiliency Exercise', category: 'Rest', xp: 60, completed: false }
+            ]
+        };
+
+        let userTracks = [];
+        let currentTrackIndex = -1;
+        let isMusicPlaying = false;
+        let localAudioEngine = new Audio();
+        let timerSeconds = state.timerDuration * 60;
+        let isFocusing = false;
+        let timerInterval;
+
+        function saveState() {
+            localStorage.setItem('ae_xp', state.xp);
+            localStorage.setItem('ae_level', state.level);
+            localStorage.setItem('ae_ccount', state.completedCount);
+            localStorage.setItem('ae_mood', state.mood);
+            localStorage.setItem('ae_lang', state.lang);
+            localStorage.setItem('ae_duration', state.timerDuration);
+            localStorage.setItem('ae_sound', state.sound);
+            localStorage.setItem('ae_tasks', JSON.stringify(state.tasks));
+            localStorage.setItem('ae_as_study', state.attrStudyCount);
+            localStorage.setItem('ae_as_work', state.attrWorkCount);
+            localStorage.setItem('ae_as_rest', state.attrRestCount);
+            localStorage.setItem('ae_spark_notes', state.sparkNotes);
+            localStorage.setItem('ae_grid_data', JSON.stringify(state.gridData));
+        }
+
+        function playAlertSound() {
+            if (state.sound !== 'on') return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(659.25, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(987.77, ctx.currentTime + 0.12);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.35);
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.start(); osc.stop(ctx.currentTime + 0.35);
+            } catch (e) { console.log("Audio pipeline blocked."); }
+        }
+
+        function displayDailyQuote() {
+            let rotationIndex = new Date().getDate() % standardQuotes.length;
+            document.getElementById('quoteBanner').innerText = standardQuotes[rotationIndex].text;
+        }
+
+        function setMood(mood) {
+            state.mood = mood;
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('mood-' + mood).classList.add('active');
+            
+            const root = document.documentElement;
+            if(mood === 'energetic') {
+                root.style.setProperty('--primary', '#00F5D4');
+                root.style.setProperty('--bg-glow-color', 'rgba(0, 245, 212, 0.14)');
+            } else if(mood === 'neutral') {
+                root.style.setProperty('--primary', '#007FFF');
+                root.style.setProperty('--bg-glow-color', 'rgba(0, 127, 255, 0.14)');
+            } else if(mood === 'exhausted') {
+                root.style.setProperty('--primary', '#FF5A5F');
+                root.style.setProperty('--bg-glow-color', 'rgba(255, 90, 95, 0.14)');
+            }
+            saveState();
+            updateUI();
+        }
+
+        function saveSparkNotes(text) {
+            state.sparkNotes = text;
+            localStorage.setItem('ae_spark_notes', text);
+        }
+
+        function changeLanguage(lang) {
+            state.lang = lang;
+            if(lang === 'en') {
+                document.body.classList.add('en-mode'); document.body.dir = 'ltr';
+            } else {
+                document.body.classList.remove('en-mode'); document.body.dir = 'rtl';
+            }
+            saveState();
+            applyLocalizationUI();
+            updateUI();
+        }
+
+        function applyLocalizationUI() {
+            const l = langStrings[state.lang];
+            document.getElementById('txtSysLabel').innerText = l.sysLabel;
+            document.getElementById('lblMood1').innerText = l.energetic;
+            document.getElementById('lblMood2').innerText = l.neutral;
+            document.getElementById('lblMood3').innerText = l.exhausted;
+            document.getElementById('lblTimerEngine').innerText = l.timerEngine;
+            document.getElementById('newTaskInput').placeholder = l.newTaskPlaceholder;
+            document.getElementById('lblStatsTitle').innerText = l.statsTitle;
+            document.getElementById('lblTotalMissions').innerText = l.totalMissions;
+            document.getElementById('lblSystemDescTitle').innerText = l.systemDescTitle;
+            document.getElementById('lblSystemDescText').innerText = l.systemDescText;
+            document.getElementById('lblSettingsTitle').innerText = l.settingsTitle;
+            document.getElementById('lblSettingLang').innerText = l.settingLang;
+            document.getElementById('lblSettingDuration').innerText = l.settingDuration;
+            document.getElementById('lblSettingSound').innerText = l.settingSound;
+            document.getElementById('lblResetWarning').innerText = l.resetWarning;
+            document.getElementById('btnHardReset').innerText = l.btnHardReset;
+            document.getElementById('navLabel1').innerText = l.navDash;
+            document.getElementById('navLabel2').innerText = l.navStats;
+            document.getElementById('navLabel3').innerText = l.navSettings;
+            document.getElementById('navLabel4').innerText = l.navMusic;
+            document.getElementById('lblMusicTitle').innerText = l.musicTitle;
+            document.getElementById('lblLoadSongs').innerText = l.loadSongs;
+            document.getElementById('lblMatrixTitle').innerText = l.lblMatrix;
+            document.getElementById('lblAttr1').innerText = l.m1;
+            document.getElementById('lblAttr2').innerText = l.m2;
+            document.getElementById('lblAttr3').innerText = l.m3;
+            document.getElementById('lblAttr4').innerText = l.m4;
+            
+            document.getElementById('lblSparkTitle').innerText = l.sparkTitle;
+            document.getElementById('sparkNotesInput').placeholder = l.sparkPlaceholder;
+            document.getElementById('lblGridTitle').innerText = l.gridTitle;
+            document.getElementById('lblBackupTitle').innerText = l.backupTitle;
+
+            document.getElementById('settingLang').value = state.lang;
+            document.getElementById('settingDuration').value = state.timerDuration;
+            document.getElementById('settingSound').value = state.sound;
+            document.getElementById('sparkNotesInput').value = state.sparkNotes;
+
+            const options = document.getElementById('contextSelect').options;
+            options[0].text = l.study + ' Mode'; options[1].text = l.work + ' Mode'; options[2].text = l.rest + ' Mode';
+
+            switchContext(state.currentContext);
+            syncAudioPlayerMetaUI();
+            renderConsistencyGrid();
+        }
+
+        function updateTimerDuration(minutes) {
+            let mins = parseInt(minutes);
+            if(isNaN(mins) || mins < 1) mins = 25;
+            state.timerDuration = mins;
+            saveState();
+            if(!isFocusing) { timerSeconds = state.timerDuration * 60; resetTimerDisplay(); }
+        }
+
+        function updateSoundConfig(val) { state.sound = val; saveState(); }
+
+        function resetTimerDisplay() {
+            let mins = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+            let secs = (timerSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('timerDisplay').innerText = mins + ':' + secs;
+        }
+
+        function updateUI() {
+            const l = langStrings[state.lang];
+            document.getElementById('levelText').innerText = l.status.replace(/:/g, ' ') + state.level;
+            document.getElementById('xpText').innerText = state.xp + ' / 1000 XP';
+            document.getElementById('xpBar').style.width = (state.xp / 10) + '%';
+            document.getElementById('statsCompletedCount').innerText = state.completedCount;
+
+            let currentRankLevel = state.level > 10 ? 10 : state.level;
+            document.getElementById('rankName').innerText = ranks[state.lang][currentRankLevel];
+
+            let sumAttributes = state.attrStudyCount + state.attrWorkCount + state.attrRestCount || 1;
+            document.getElementById('attrFocus').innerText = Math.round((state.attrStudyCount / sumAttributes) * 100) + '%';
+            document.getElementById('attrDicipline').innerText = Math.round((state.attrWorkCount / sumAttributes) * 100) + '%';
+            document.getElementById('attrRecovery').innerText = Math.round((state.attrRestCount / sumAttributes) * 100) + '%';
+            document.getElementById('attrConsistency').innerText = state.completedCount + (state.level * 2);
+
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const listZone = document.getElementById('taskListZone');
+            listZone.innerHTML = '';
+            const l = langStrings[state.lang];
+            const filtered = state.tasks.filter(t => t.category === state.currentContext);
+
+            if(filtered.length === 0) {
+                listZone.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:13px; margin: 30px 0;">${l.emptyMissions}</div>`;
+                return;
+            }
+
+            filtered.forEach(task => {
+                const item = document.createElement('div');
+                item.className = `task-item ${task.completed ? 'completed' : ''}`;
+                let displayTitle = state.lang === 'en' ? (task.titleEn || task.title) : task.title;
+
+                item.innerHTML = `
+                    <div class="task-meta">
+                        <h4>${displayTitle}</h4>
+                        <span class="task-tag ${task.category.toLowerCase()}">${task.category}</span>
+                    </div>
+                    <button class="check-btn" onclick="completeTask(${task.id})" ${task.completed ? 'disabled' : ''}>
+                        ${task.completed ? l.completedBtn : `+${task.xp} XP`}
+                    </button>
+                `;
+                listZone.appendChild(item);
+            });
+        }
+
+        function renderConsistencyGrid() {
+            const zone = document.getElementById('activityGridZone');
+            zone.innerHTML = '';
+            state.gridData.forEach((value) => {
+                const cell = document.createElement('div');
+                cell.className = 'grid-cell';
+                if(value > 0 && value <= 2) cell.classList.add('lvl-1');
+                else if(value > 2 && value <= 4) cell.classList.add('lvl-2');
+                else if(value > 4 && value <= 6) cell.classList.add('lvl-3');
+                else if(value > 6) cell.classList.add('lvl-4');
+                zone.appendChild(cell);
+            });
+        }
+
+        function logGridActivityPoint() {
+            let activeDayIndex = new Date().getDay() + 14; 
+            if(activeDayIndex >= 28) activeDayIndex = 27;
+            state.gridData[activeDayIndex] = (state.gridData[activeDayIndex] || 0) + 1;
+            renderConsistencyGrid();
+        }
+
+        function switchContext(context) {
+            state.currentContext = context;
+            const l = langStrings[state.lang];
+            const names = {'Study': l.study, 'Work': l.work, 'Rest': l.rest};
+            document.getElementById('headerModeName').innerText = l.status + names[context];
+            document.getElementById('contextSelect').value = context;
+            renderTasks();
+        }
+
+        function addNewTask() {
+            const input = document.getElementById('newTaskInput');
+            const cat = document.getElementById('newTaskCat').value;
+            if(!input.value.trim()) return;
+
+            const xpRewards = {'Study': 150, 'Work': 120, 'Rest': 60};
+            const newTask = { id: Date.now(), title: input.value, titleEn: input.value, category: cat, xp: xpRewards[cat], completed: false };
+
+            state.tasks.push(newTask);
+            input.value = ''; saveState(); updateUI();
+        }
+
+        function completeTask(id) {
+            const task = state.tasks.find(t => t.id === id);
+            if(task && !task.completed) {
+                task.completed = true; 
+                state.completedCount++; 
+                state.xp += task.xp;
+
+                if(task.category === 'Study') state.attrStudyCount += 2;
+                if(task.category === 'Work') state.attrWorkCount += 2;
+                if(task.category === 'Rest') state.attrRestCount += 2;
+
+                logGridActivityPoint();
+                if(state.xp >= 1000) { state.level++; state.xp -= 1000; triggerLevelPopup(); }
+                playAlertSound(); saveState(); updateUI();
+            }
+        }
+
+        function triggerLevelPopup() {
+            const pop = document.getElementById('levelPopup');
+            pop.innerText = langStrings[state.lang].levelUp;
+            pop.classList.add('show'); playAlertSound();
+            setTimeout(() => pop.classList.remove('show'), 3500);
+        }
+
+        function toggleTimer() {
+            const container = document.getElementById('timerContainer');
+            const btn = document.getElementById('timerBtn');
+
+            if(isFocusing) {
+                clearInterval(timerInterval); isFocusing = false;
+                container.classList.remove('running'); 
+                btn.innerHTML = '<svg viewBox="0 0 16 16"><path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>';
+            } else {
+                isFocusing = true; container.classList.add('running'); 
+                btn.innerHTML = '<svg viewBox="0 0 16 16"><path d="M6 3.5a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm4 0a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/></svg>';
+                timerInterval = setInterval(() => {
+                    if(timerSeconds > 0) { 
+                        timerSeconds--; 
+                        resetTimerDisplay(); 
+                    } else {
+                        clearInterval(timerInterval); isFocusing = false;
+                        container.classList.remove('running'); 
+                        btn.innerHTML = '<svg viewBox="0 0 16 16"><path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>';
+                        timerSeconds = state.timerDuration * 60; resetTimerDisplay();
+                        state.xp += 200; 
+                        logGridActivityPoint();
+                        if(state.xp >= 1000) { state.level++; state.xp -= 1000; triggerLevelPopup(); }
+                        playAlertSound(); saveState(); updateUI();
+                    }
+                }, 1000);
+            }
+        }
+
+        function loadLocalSongsFromDevice(event) {
+            const files = event.target.files;
+            if(!files || files.length === 0) return;
+
+            userTracks = [];
+            for(let i=0; i<files.length; i++) {
+                let file = files[i];
+                let trackName = file.name.replace(/\.[^/.]+$/, "");
+                userTracks.push({ id: i, name: trackName, url: URL.createObjectURL(file) });
+            }
+
+            currentTrackIndex = 0; isMusicPlaying = false;
+            syncAudioPlayerMetaUI(); toggleMusic();
+        }
+
+        function syncAudioPlayerMetaUI() {
+            const pZone = document.getElementById('playlistZone');
+            pZone.innerHTML = '';
+            const l = langStrings[state.lang];
+
+            if(userTracks.length === 0) {
+                document.getElementById('currentTrackTitle').innerText = l.noTrack;
+                document.getElementById('currentTrackSub').innerText = l.subPlayer;
+                pZone.innerHTML = `<div style="text-align:center; color:var(--text-muted); font-size:12px; padding:20px;">هیچ قطعه‌ای بارگذاری نشده است. پوشه یا فایل‌های صوتی گوشی خود را انتخاب کنید.</div>`;
+                return;
+            }
+
+            let activeTrack = userTracks[currentTrackIndex];
+            document.getElementById('currentTrackTitle').innerText = activeTrack.name;
+            document.getElementById('currentTrackSub').innerText = l.subPlayer;
+
+            userTracks.forEach((track, i) => {
+                const div = document.createElement('div');
+                div.className = `playlist-item ${currentTrackIndex === i ? 'active' : ''}`;
+                div.onclick = () => selectTrack(i);
+                
+                let currentIcon = (currentTrackIndex === i && isMusicPlaying) 
+                    ? '<svg viewBox="0 0 16 16" style="fill:var(--primary);"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM6.25 5C5.56 5 5 5.56 5 6.25v3.5a.75.75 0 0 0 1.5 0v-3.5C6.5 5.56 5.94 5 6.25 5zm3.5 0c-.69 0-1.25.56-1.25 1.25v3.5a.75.75 0 0 0 1.5 0v-3.5C10 5.56 9.44 5 9.75 5z"/></svg>'
+                    : '<svg viewBox="0 0 16 16"><path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM6.79 5.093A.5.5 0 0 0 6 5.5v5a.5.5 0 0 0 .79.407l3.5-2.5a.5.5 0 0 0 0-.814l-3.5-2.5z"/></svg>';
+
+                div.innerHTML = `
+                    <div><h5>${track.name}</h5><span>Local Track Stream</span></div>
+                    ${currentIcon}
+                `;
+                pZone.appendChild(div);
+            });
+        }
+
+        function selectTrack(index) {
+            if(currentTrackIndex === index) { toggleMusic(); return; }
+            localAudioEngine.pause(); currentTrackIndex = index; isMusicPlaying = false; toggleMusic();
+        }
+
+        function toggleMusic() {
+            if(userTracks.length === 0) return;
+            const btn = document.getElementById('mainMusicBtn');
+
+            if(isMusicPlaying) {
+                isMusicPlaying = false; localAudioEngine.pause();
+                btn.innerHTML = '<svg viewBox="0 0 16 16" style="fill:#000;"><path d="M11.596 8.697l-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>';
+                document.getElementById('musicDiscIcon').classList.remove('disc-animation');
+            } else {
+                isMusicPlaying = true; localAudioEngine.src = userTracks[currentTrackIndex].url;
+                localAudioEngine.play().catch(e => console.log("Stream execution stalled."));
+                btn.innerHTML = '<svg viewBox="0 0 16 16" style="fill:#000;"><path d="M6 3.5a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm4 0a.5.5 0 0 1 .5.5v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5z"/></svg>';
+                document.getElementById('musicDiscIcon').classList.add('disc-animation');
+            }
+            syncAudioPlayerMetaUI();
+        }
+
+        function nextTrack() {
+            if(userTracks.length === 0) return;
+            currentTrackIndex = (currentTrackIndex + 1) % userTracks.length;
+            isMusicPlaying = false; toggleMusic();
+        }
+
+        function prevTrack() {
+            if(userTracks.length === 0) return;
+            currentTrackIndex = (currentTrackIndex - 1 + userTracks.length) % userTracks.length;
+            isMusicPlaying = false; toggleMusic();
+        }
+
+        localAudioEngine.ontimeupdate = function() {
+            if(localAudioEngine.duration) {
+                let pct = (localAudioEngine.currentTime / localAudioEngine.duration) * 100;
+                document.getElementById('musicProgress').style.width = pct + '%';
+            }
+        };
+
+        localAudioEngine.onended = function() { nextTrack(); };
+
+        function exportSystemDataJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", `alter_ego_backup_${new Date().toISOString().slice(0,10)}.json`);
+            dlAnchorElem.click();
+        }
+
+        function importSystemDataJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsedState = JSON.parse(e.target.result);
+                    if (parsedState && typeof parsedState === 'object') {
+                        state = { ...state, ...parsedState };
+                        saveState();
+                        alert(langStrings[state.lang].successImport);
+                        location.reload();
+                    }
+                } catch (err) { alert("Error parsing backup configuration file protocol."); }
+            };
+            reader.readAsText(file);
+        }
+
+        function switchPage(index, element) {
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            element.classList.add('active');
+
+            const pages = ['page-dashboard', 'page-stats', 'page-music', 'page-profile'];
+            document.querySelectorAll('.app-content').forEach(p => p.classList.remove('active'));
+            document.getElementById(pages[index]).classList.add('active');
+        }
+
+        function resetAllData() {
+            if(confirm(langStrings[state.lang].confirmReset)) { localStorage.clear(); location.reload(); }
+        }
+
+        setMood(state.mood);
+        changeLanguage(state.lang);
+        timerSeconds = state.timerDuration * 60;
+        resetTimerDisplay();
+        displayDailyQuote();
+    </script>
+</body>
+</html>
